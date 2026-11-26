@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
-""" hardware clock management Web UI
+"""hardware clock management Web UI
 
-    - set HW clock using system time
-    - set System time manually
-    - set system time using HW clock """
+- set HW clock using system time
+- set System time manually
+- set system time using HW clock"""
 
 # https://linux.die.net/man/8/hwclock
 # https://afterthoughtsoftware.com/products/rasclock
@@ -14,7 +13,6 @@
 import re
 import subprocess
 import urllib.parse
-from typing import Dict
 
 template = """<html>
 <head>
@@ -79,17 +77,17 @@ hwclock_bin = "/sbin/hwclock"
 dt_re = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$")
 
 
-def get_output(command: str) -> str:
-    ps = subprocess.run(command, capture_output=True, text=True)
+def get_output(command: list[str]) -> str:
+    ps = subprocess.run(command, capture_output=True, text=True, check=False)
     stdout = ps.stdout.strip()
     if ps.returncode == 0:
         return stdout
     if ps.returncode == 1 and "hwclock" in command[0]:
         return "ERROR: no hardware clock installed?"
-    return "ERROR: {}".format(stdout)
+    return f"ERROR: {stdout}"
 
 
-def format(template: str, context: Dict[str, str]) -> str:
+def format(template: str, context: dict[str, str]) -> str:
     for key, value in context.items():
         template = template.replace("{" + key + "}", value)
     return template
@@ -97,6 +95,10 @@ def format(template: str, context: Dict[str, str]) -> str:
 
 def application(env, start_response):
     output = ""
+
+    if env["REQUEST_URI"] == "/healthz":
+        start_response("200 OK", [("Content-Type", "text/plain")])
+        return b"OK"
 
     if env["REQUEST_URI"] == "/sys2hw":
         # write system datetime into hardware clock
@@ -114,11 +116,11 @@ def application(env, start_response):
                 output = get_output([date_bin, "-s", dt])
             else:
                 output = "ERROR: invalid format"
-        except Exception as exp:
-            output = "ERROR: {}".format(exp)
+        except Exception as exp:  # noqa: BLE001
+            output = f"ERROR: {exp}"
 
     context = {
-        "output": '<p style="color: blue; font-weight: bold;">{}</p>'.format(output),
+        "output": f'<p style="color: blue; font-weight: bold;">{output}</p>',
         "system_time": get_output([date_bin, '+"%Y-%m-%d %H:%M:%S.000000%z"'])[1:-1],
         "hardware_time": get_output([hwclock_bin, "-r"]),
     }
