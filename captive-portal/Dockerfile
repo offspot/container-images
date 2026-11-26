@@ -1,4 +1,4 @@
-FROM docker.io/library/alpine:3.22
+FROM docker.io/library/alpine:3.24
 LABEL org.opencontainers.image.source=https://github.com/offspot/container-images
 
 WORKDIR /src
@@ -31,7 +31,7 @@ RUN \
     && /usr/local/captive-env/bin/pip install --no-cache-dir -r /src/portal_filter/requirements.txt \
     # inotify is used in our watcher
     && /usr/local/captive-env/bin/pip install --no-cache-dir inotify==0.2.12 \
-    && apk del curl apk-tools
+    && apk del apk-tools
 
 ENV HOTSPOT_NAME="My Hotspot"
 ENV HOTSPOT_FQDN="generic.offspot"
@@ -52,5 +52,6 @@ COPY uwsgi.ini /src/uwsgi.ini
 
 EXPOSE 2080
 EXPOSE 2443
+HEALTHCHECK --interval=5s --timeout=2s --start-period=5s --start-interval=2s --retries=3 CMD ["curl", "-f", "http://localhost:2080/healthz"]
 ENTRYPOINT ["/usr/bin/dumb-init", "--", "/usr/local/bin/entrypoint.sh"]
 CMD ["uwsgi", "--ini", "/src/uwsgi.ini"]
