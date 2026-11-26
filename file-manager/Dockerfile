@@ -1,4 +1,4 @@
-FROM docker.io/library/alpine:3.22
+FROM docker.io/library/alpine:3.24
 LABEL org.opencontainers.image.source=https://github.com/offspot/container-images
 
 ENV WEBDIR="/var/www/html"
@@ -57,7 +57,6 @@ RUN apk add --no-cache \
     && patch tinyfilemanager.php tinyfilemanager.php.patch \
     && rm tinyfilemanager.php.patch \
     && apk del \
-         curl \
          patch \
     # replace head of file to change the external assets (which is AFTER config incl in original file)
     && lnum=$(grep -n -F "EDIT BELOW CAREFULLY OR DO NOT EDIT AT ALL" tinyfilemanager.php | cut -d ':' -f 1) \
@@ -66,6 +65,9 @@ RUN apk add --no-cache \
 if (is_readable(\$config_file)) {\n\
     @include(\$config_file);\n\
 }\n" > index.php \
+    && printf "<?php\n\
+echo phpversion();\n\
+" > version.php \
     && tail -n +$lnum tinyfilemanager.php >> index.php
 
 COPY config.php listing_auth.php manager_auth.php conf-rewrite.php $WEBDIR/
@@ -91,5 +93,6 @@ ENV UI_LANG="en"
 ENV APP_URL=""
 
 EXPOSE 80
+HEALTHCHECK --interval=5s --timeout=2s --start-period=5s --start-interval=2s --retries=3 CMD ["curl", "-f", "http://localhost/version.php"]
 ENTRYPOINT ["/usr/bin/dumb-init", "--", "entrypoint"]
 CMD ["lighttpd", "-D", "-f", "/etc/lighttpd/lighttpd.conf"]
