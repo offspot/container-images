@@ -4,8 +4,11 @@ ARG VERSION=latest
 FROM ghcr.io/kiwix/kiwix-tools:$VERSION
 LABEL org.opencontainers.image.source=https://github.com/offspot/container-images
 
-# remove other kiwix-tools
-RUN find /usr/local/bin -name 'kiwix-*' -not -name 'kiwix-serve' -delete
+RUN \
+    # remove other kiwix-tools
+    find /usr/local/bin -name 'kiwix-*' -not -name 'kiwix-serve' -delete \
+    # add curl for health-checks
+    && apk add curl
 
 ENV DATA_PATH=/data
 
@@ -20,4 +23,6 @@ exec /usr/local/bin/kiwix-serve \"\$@\" \$(list-zims)\n" > /usr/local/bin/kiwix-
 
 VOLUME /data
 
+EXPOSE 80
+HEALTHCHECK --interval=5s --timeout=2s --start-period=5s --start-interval=2s --retries=3 CMD ["curl", "-f", "http://localhost/catalog/v2/root.xml"]
 CMD ["kiwix-serve", "--help"]
