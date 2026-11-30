@@ -12,23 +12,17 @@ on:
 jobs:
   hwclock:
     name: Publish hwclock Image
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v3.4.0
-      - name: Publish hwclock Image
-        uses: openzim/docker-publish-action@v10
-        with:
-          image-name: offspot/hwclock
-          on-master: dev
-          build-args:
-            VERSION={tag}
-          tag-pattern: /^hwclock-([0-9.]+)$/
-          restrict-to: offspot/container-images
-          platforms: |
-            linux/amd64
-            linux/arm64
-          context: hwclock
-          registries: ghcr.io
-          credentials:
-            GHCRIO_USERNAME=${{ secrets.GHCR_USERNAME }}
-            GHCRIO_TOKEN=${{ secrets.GHCR_TOKEN }}
+    if: github.repository == 'offspot/container-images'
+    uses: openzim/overview/.github/workflows/docker-publish.yaml@v1
+    with:
+      image-name: offspot/hwclock
+      context: hwclock
+      build-args: VERSION={tag}
+      platforms: |
+        linux/amd64
+        linux/arm64
+      on-main: dev
+      tag-pattern: /^hwclock-([0-9.]+)$/
+    secrets:
+      ghcr_username: ${{ secrets.GHCR_USERNAME }}
+      ghcr_token: ${{ secrets.GHCR_TOKEN }}
