@@ -105,6 +105,11 @@ template: Template = Template(
     {% endif %}
     {% if debug %}debug{% endif %}
 
+    log {
+        output stdout
+        exclude admin.api
+    }
+
     log metrics {
         include http.log.access
         output file {$METRICS_LOGS_DIR}/metrics.json {
@@ -116,12 +121,6 @@ template: Template = Template(
         format json
     }
 }
-
-{% if with_contentfilter %}
-(block_path) {
-    respond "Web page in admin's black-list." 451
-}
-{% endif %}
 
 # home page on domain, with prefix redirects
 {$FQDN}:80, {$FQDN}:443 {
