@@ -32,7 +32,7 @@ EXPOSE 443
 # requires --format docker for building via podman
 # --start-interval requires docker-engine 25+
 # used here as documentation, will be set on compose in offspot-config
-HEALTHCHECK --interval=30s --timeout=2s --start-period=5s --start-interval=2s --retries=3 CMD ["curl", "-f", "http://localhost:2020/config/"]
+HEALTHCHECK --interval=5s --timeout=2s --start-period=5s --start-interval=2s --retries=3 CMD ["curl", "-f", "http://localhost:2020/config/"]
 
 ENTRYPOINT ["/usr/bin/dumb-init", "--", "/usr/local/proxy-env/bin/python3", "/usr/local/lib/gen-caddyfile.cpython-314.pyc"]
 CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile"]
