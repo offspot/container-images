@@ -8,6 +8,7 @@ on:
       - 'kiwix-serve/*'
     tags:
       - 'kiwix-serve-*'
+  workflow_dispatch:
 
 jobs:
   kiwix-serve:
@@ -20,8 +21,8 @@ jobs:
         with:
           image-name: offspot/kiwix-serve
           build-args:
-            VERSION={tag}
-          tag-pattern: /^kiwix-serve-([0-9.\-]+)$/
+            VERSION=3.8.2
+          tag-pattern: /^kiwix-serve-(3.8.2_2)$/
           restrict-to: offspot/container-images
           platforms: |
             linux/amd64
